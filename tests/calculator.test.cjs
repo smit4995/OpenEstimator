@@ -10,3 +10,8 @@ test('negative input',()=>assert.throws(()=>estimate('Concrete',[-1,1,1],0,[1,0,
 test('overflow',()=>assert.throws(()=>estimate('Concrete',[1e308,2,1],0,[1,0,0])));
 test('cost breakdown',()=>assert.deepEqual(estimate('Flooring',[1,1],0,[1.125,2.125,3.125]).costs,[113,213,313]));
 test('markup and tax',()=>assert.equal(totals([{total:10000}],10,10,13).total,13673));
+
+test('reinforcement',()=>assert.ok(Math.abs(estimate('Reinforcement',[10,6,16],0,[0,0,0]).qty-60*Math.PI*.016**2/4*7850)<1e-8));
+test('formwork',()=>assert.equal(estimate('Formwork',[10,5,.5],0,[0,0,0]).qty,15));
+test('drywall',()=>assert.equal(estimate('Drywall',[50,1.2,2.4],0,[0,0,0]).qty,18));
+test('roofing',()=>assert.ok(Math.abs(estimate('Roofing',[10,5,25],0,[0,0,0]).qty-51.5388203202)<1e-8));

@@ -24,3 +24,6 @@ See CONTRIBUTING.md. AI-assisted development; external adoption is not claimed.
 
 ## License
 MIT.
+
+## v0.4 additions
+Optional local autosave and editable BOQ lines. Reinforcement uses cylindrical steel volume at 7850 kg/m³ (diameter in mm); formwork measures four perimeter faces; drywall counts whole sheets; roofing measures uniform pitched area using slope percentage. Imperial dimensions are supported with metric output rates. Browser regression tests use Playwright Chromium and a local HTTP server; CI runs them alongside calculation tests. Print layout and mobile controls have been improved; actual PDF rendering and live deployment require separate verification.
