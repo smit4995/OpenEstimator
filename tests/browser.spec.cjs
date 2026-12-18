@@ -1,0 +1,33 @@
+const {test,expect}=require('@playwright/test');
+test('estimate, edit, save, restore and export',async({page})=>{
+await page.goto(process.env.TEST_URL||'http://127.0.0.1:8000');
+await page.locator('#material').fill('200');
+await page.getByRole('button',{name:'Calculate',exact:true}).click();
+await expect(page.locator('#result')).toContainText('1,575');
+await page.locator('#add').click();
+await page.getByRole('button',{name:'Edit',exact:true}).click();
+await page.locator('#material').fill('100');
+await page.getByRole('button',{name:'Calculate',exact:true}).click();
+await page.locator('#add').click();
+await expect(page.locator('#rows tr')).toHaveCount(1);
+await expect(page.locator('#total')).toContainText('787.50');
+await page.locator('#name').fill('Browser test');
+await page.locator('#save').click();
+await page.reload();
+page.on('dialog',d=>d.accept());
+await page.locator('#load').click();
+await expect(page.locator('#rows tr')).toHaveCount(1);
+const backup=page.waitForEvent('download');await page.locator('#backup').click();const file=await (await backup).path();
+await page.locator('#new').click();
+await page.locator('#restore').setInputFiles(file);
+await expect(page.locator('#rows tr')).toHaveCount(1);
+const csv=page.waitForEvent('download');await page.locator('#csv').click();expect((await csv).suggestedFilename()).toBe('openestimator.csv');
+await page.evaluate(()=>window.print=()=>window.printCalled=true);
+await page.locator('#print').click();expect(await page.evaluate(()=>window.printCalled)).toBe(true);
+});
+test('mobile and imperial',async({page})=>{
+await page.setViewportSize({width:390,height:844});await page.goto(process.env.TEST_URL||'http://127.0.0.1:8000');
+await page.locator('#system').selectOption('imperial');await page.locator('#f0').fill('1');await page.locator('#f1').fill('1');await page.locator('#f2').fill('1');await page.locator('#waste').fill('0');
+await page.getByRole('button',{name:'Calculate',exact:true}).click();await expect(page.locator('#result')).toContainText('0.028');
+expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
